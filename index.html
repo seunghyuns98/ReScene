@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReScene: Editable Cinematic Transfer from a Reference Scene</title>
+<meta name="description" content="Reuse the directing of a reference scene with new actors and backgrounds, then edit blocking, camera or color on its own.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ReScene: Editable Cinematic Transfer from a Reference Scene">
+<meta property="og:description" content="Reuse the directing of a reference scene with new actors and backgrounds, then edit blocking, camera or color on its own.">
+<meta name="author" content="Seunghyun Shin, Sangeyl Lee, Seungho Park, Wooseok Jeon, Hae-Gon Jeon">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.className += " js";</script>
+</head>
+<body>
+<header class="bar"><div class="wrap bar-in">
+  <a class="bar-mark" href="#top" aria-label="ReScene, back to top"><span class="g">Re</span>Scene</a>
+  <nav class="bar-nav" aria-label="Sections"><a href="#demo">Demo</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#comparison">Comparison</a><a href="#editing">Editing</a><a href="#results">Results</a><a href="#bibtex">BibTeX</a></nav>
+  <button type="button" class="bar-pause" id="pause-all" aria-label="Pause videos" hidden><span class="pa-ic" aria-hidden="true"></span><span class="pa-t">Pause videos</span></button>
+</div></header>
+
+<div class="hero" id="top"><div class="hero-bg" aria-hidden="true"></div><div class="wrap hero-in">
+  <h1><span class="mark"><span class="g">Re</span>Scene</span><span class="sub">Editable Cinematic Transfer from a Reference Scene</span></h1>
+  <div class="authors"><span>Seunghyun Shin<sup>1</sup></span><span>Sangeyl Lee<sup>2</sup></span><span>Seungho Park<sup>2</sup></span><span>Wooseok Jeon<sup>2</sup></span><span>Hae-Gon Jeon<sup>2,†</sup></span></div>
+  <div class="affs"><span><sup>1</sup>GIST</span><span><sup>2</sup>Yonsei University</span></div>
+  <p class="anote">† Corresponding author</p>
+  <div class="links"><span aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper <em>soon</em></span><span aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>arXiv <em>soon</em></span><span aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Code <em>soon</em></span></div>
+  <div class="tldr">
+    <p><span class="tag">TL;DR</span><b>ReScene transfers the directing of a reference scene to new actors and backgrounds.</b> The directing is kept as three separate factors, actor blocking, camera movement and color palette, so each one can be edited while the others stay fixed.</p>
+    <ul class="factors">
+      <li class="f-b"><i aria-hidden="true"></i><b>Actor blocking</b><span>Oriented 3D head and body volumes for each actor.</span></li>
+      <li class="f-c"><i aria-hidden="true"></i><b>Camera movement</b><span>Trajectories rendered with the volumes against a world-fixed grid.</span></li>
+      <li class="f-p"><i aria-hidden="true"></i><b>Color palette</b><span>One palette per shot, given as a color reference image.</span></li>
+    </ul>
+  </div>
+  <div class="reel" id="demo">
+    <div class="reel-frame" id="reel">
+      <video controls playsinline preload="none" width="1920" height="1080" poster="demo/poster.jpg" src="demo/ReScene_demo.mp4" aria-label="ReScene demo video with sound, 1 minute 47 seconds"></video>
+      <button type="button" class="reel-play" id="reel-play" aria-label="Play the demo video with sound" hidden><span class="reel-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12z" fill="currentColor"/></svg></span><span class="reel-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.6 7.6 0 0 1 0 11"/></svg>With sound &middot; 1:47</span></button>
+    </div>
+    <p class="reel-note">Videos on this page have been compressed, which may cause some degradation in visual quality compared with the original outputs.</p>
+  </div>
+  <div class="cta"><a class="btn-d" href="#comparison">See comparisons<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a><a class="btn-o" href="#editing">Selective editing<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></div>
+</div></div>
+
+<main>
+
+<section class="sec" id="abstract"><div class="wrap">
+  <div class="sh"><p class="sh-k">Overview</p><h2>Abstract</h2></div>
+  <p class="abstract">Cinematic direction is shaped by how visual elements such as actor blocking, camera movement, and color palettes work together to present a scene. In this paper, we formulate cinematic transfer as reusing directing choices to generate scenes with new actors and backgrounds. To this end, we present ReScene, a framework that jointly generates multiple shots using a factorized directing representation extracted from a reference scene. This representation comprises coarse, oriented 3D head and body volumes for each actor, camera trajectories, and shot-level color palettes. To guide generation, we encode actor geometry and camera trajectories in a single guidance video by rendering the volumes against a world-fixed grid, providing distinct actor and camera motion cues. The palettes are converted into color reference images for each shot. The generator combines these visual conditions with target actor and background references to synthesize a new scene. We apply masked attention based on the projected actor volumes to associate each actor reference with its intended regions across shots. The representation also allows users to edit individual directing factors while keeping the other input conditions fixed. Extensive experiments, including user studies, demonstrate the effectiveness of ReScene in transferring cinematic direction while maintaining intended actor assignments across shots and supporting selective editing of directing factors.</p>
+  <figure class="fig card"><img src="figures/teaser.png" width="2049" height="750" loading="lazy" alt="Teaser figure: a reference scene is turned into actor blocking, camera motion and color palettes, which are transferred to new actors and backgrounds and can be edited one at a time">
+    <figcaption><b>Editable cinematic transfer.</b> ReScene transfers cinematic direction to new actors and backgrounds using a factorized representation extracted from a reference scene. The representation supports selective editing of actor blocking, camera motion, and color palettes.</figcaption></figure>
+</div></section>
+
+<section class="sec alt" id="method"><div class="wrap">
+  <div class="sh"><p class="sh-k">Method</p><h2>How ReScene works</h2><p class="sh-lead">ReScene separates the directing of a reference scene from its content. The directing is kept as three factors (actor blocking, camera movement and color palette), and the content is replaced by target actor and background references and per-shot captions.</p></div>
+  <figure class="fig card"><img src="figures/pipeline.png" width="2057" height="985" loading="lazy" alt="Pipeline figure: source actor geometry, camera trajectories and color palettes are converted into a guidance video and color reference images, which condition the joint generation of all shots together with the actor and background references">
+    <figcaption><b>Overall pipeline of ReScene.</b> We convert source actor geometry, camera trajectories, and color palettes into visual conditions for joint multi-shot generation. Masked attention routes each actor reference to its projected regions.</figcaption></figure>
+  <ol class="steps">
+    <li><span class="n" aria-hidden="true">1</span><b>Factorized directing representation</b><span>From the reference scene we extract coarse, oriented 3D head and body volumes for each actor, the camera trajectory, and a color palette for every shot.</span></li>
+    <li><span class="n" aria-hidden="true">2</span><b>Spatial and color guidance</b><span>The volumes are rendered against a world-fixed grid into a single guidance video, which gives distinct cues for actor motion and camera motion. Each palette becomes a color reference image.</span></li>
+    <li><span class="n" aria-hidden="true">3</span><b>Joint generation and condition routing</b><span>All shots are generated jointly from these conditions and the target actor and background references. Masked attention over the projected volumes ties each actor reference to its intended regions across shots.</span></li>
+    <li><span class="n" aria-hidden="true">4</span><b>Selective editing</b><span>Because the factors are separate inputs, blocking, camera motion or the palette can be changed while the other conditions stay fixed.</span></li>
+  </ol>
+</div></section>
+
+<section class="sec" id="comparison"><div class="wrap">
+  <div class="sh"><p class="sh-k">Qualitative comparison</p><h2>Comparison with baselines</h2><p class="sh-lead">Each clip shows the source video, <b>ReScene (ours)</b> and the four baselines of the paper (VACE-Depth, VACE-Pose, VACE-Layout and Wan-Move, all with ColorFM). The target references and the captions are listed under the clip, and the caption of the shot that is playing is marked.</p></div>
+  <div class="card deck" id="cmp">
+    <article class="case on" id="case01" data-meta="3 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 01<span>3 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case01.jpg" data-caps="caps01" src="comparison/videos/case01.mp4" aria-label="Case 01: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case01_actor_A.jpg" width="514" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case01_actor_B.jpg" width="382" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case01_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case01_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure><figure><img src="comparison/refs/case01_background_shot3.jpg" width="625" height="360" alt="Target background of shot 3" loading="lazy"><figcaption>Background, shot 3</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps01"><li data-a="0" data-b="14"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;014</span><span>Actor A. Now: Forest. Actor A stands while smiling broadly. Another person is partly visible.</span></li><li data-a="15" data-b="42"><span class="tc"><b>Shot 2</b>f&nbsp;015&ndash;042</span><span>Actor A. Actor B. Now: Forest. Actor A standing. Actor B stands, tucks hair behind the ear, then nods.</span></li><li data-a="43" data-b="80"><span class="tc"><b>Shot 3</b>f&nbsp;043&ndash;080</span><span>Actor A. Now: Outdoor wooded area. Actor A sings while standing. Another person is partly visible.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case02" data-meta="2 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 02<span>2 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case02.jpg" data-caps="caps02" src="comparison/videos/case02.mp4" aria-label="Case 02: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case02_actor_A.jpg" width="533" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case02_actor_B.jpg" width="391" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case02_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case02_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps02"><li data-a="0" data-b="17"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;017</span><span>Actor B. Now: Zoo enclosure with grass, trees, and a stone building. Actor B puts on a hat while standing.</span></li><li data-a="18" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;018&ndash;080</span><span>Actor A. Now: Outdoor dirt area. Actor A stands and puts on glasses.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case03" data-meta="2 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 03<span>2 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case03.jpg" data-caps="caps03" src="comparison/videos/case03.mp4" aria-label="Case 03: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case03_actor_A.jpg" width="498" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case03_actor_B.jpg" width="366" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case03_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case03_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps03"><li data-a="0" data-b="25"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;025</span><span>Actor B. Now: Office with wooden desk and curtains. Actor B stands, crosses arms, then raises the eyebrows.</span></li><li data-a="26" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;026&ndash;080</span><span>Actor A. Now: Indoor room with furniture and decorative statues. Actor A sits and drinks from a cup.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case04" data-meta="3 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 04<span>3 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case04.jpg" data-caps="caps04" src="comparison/videos/case04.mp4" aria-label="Case 04: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case04_actor_A.jpg" width="424" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case04_actor_B.jpg" width="424" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case04_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case04_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure><figure><img src="comparison/refs/case04_background_shot3.jpg" width="625" height="360" alt="Target background of shot 3" loading="lazy"><figcaption>Background, shot 3</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps04"><li data-a="0" data-b="15"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;015</span><span>Actor A. Now: Outdoors near bare trees. Actor A stands while talking on a phone.</span></li><li data-a="16" data-b="61"><span class="tc"><b>Shot 2</b>f&nbsp;016&ndash;061</span><span>Actor B. Now: Outdoor in a field with trees and water. Actor B drinks from a bottle.</span></li><li data-a="62" data-b="80"><span class="tc"><b>Shot 3</b>f&nbsp;062&ndash;080</span><span>Actor A. Now: Outdoors near bare trees. Actor A takes a photo with a camera.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case05" data-meta="2 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 05<span>2 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case05.jpg" data-caps="caps05" src="comparison/videos/case05.mp4" aria-label="Case 05: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case05_actor_A.jpg" width="458" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case05_actor_B.jpg" width="264" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case05_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case05_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps05"><li data-a="0" data-b="68"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;068</span><span>Actor A. Now: Hallway. Actor A sits, talks on a phone, then raises the eyebrows.</span></li><li data-a="69" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;069&ndash;080</span><span>Actor A. Actor B. Now: Room with desk and computer. Actor A sits, puts on a hat, then sighs. Actor B is present.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case06" data-meta="3 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 06<span>3 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case06.jpg" data-caps="caps06" src="comparison/videos/case06.mp4" aria-label="Case 06: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case06_actor_A.jpg" width="411" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case06_actor_B.jpg" width="625" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case06_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case06_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure><figure><img src="comparison/refs/case06_background_shot3.jpg" width="625" height="360" alt="Target background of shot 3" loading="lazy"><figcaption>Background, shot 3</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps06"><li data-a="0" data-b="40"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;040</span><span>Actor A. Now: Indoor setting with wooden furniture. Actor A sits while pinching the bridge of the nose.</span></li><li data-a="41" data-b="54"><span class="tc"><b>Shot 2</b>f&nbsp;041&ndash;054</span><span>Actor B. Now: Formal hearing room. Actor B drinks from a bottle while sitting.</span></li><li data-a="55" data-b="80"><span class="tc"><b>Shot 3</b>f&nbsp;055&ndash;080</span><span>Actor A. Now: Indoor courtroom setting. Actor A covers the face with both hands, then smiles.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case07" data-meta="2 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 07<span>2 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case07.jpg" data-caps="caps07" src="comparison/videos/case07.mp4" aria-label="Case 07: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case07_actor_A.jpg" width="330" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case07_actor_B.jpg" width="310" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case07_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case07_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps07"><li data-a="0" data-b="63"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;063</span><span>Actor A. Now: Inside a glass conservatory with a fountain. Actor A puts on a hat.</span></li><li data-a="64" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;064&ndash;080</span><span>Actor B. Now: Outdoor garden with greenery and flowers. Actor B covers the face with both hands while standing.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case08" data-meta="3 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 08<span>3 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case08.jpg" data-caps="caps08" src="comparison/videos/case08.mp4" aria-label="Case 08: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case08_actor_A.jpg" width="545" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case08_actor_B.jpg" width="418" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case08_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case08_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure><figure><img src="comparison/refs/case08_background_shot3.jpg" width="625" height="360" alt="Target background of shot 3" loading="lazy"><figcaption>Background, shot 3</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps08"><li data-a="0" data-b="13"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;013</span><span>Actor A. Now: Indoors in a room. Actor A sits, whistles, then laughs. Another person is partly visible.</span></li><li data-a="14" data-b="62"><span class="tc"><b>Shot 2</b>f&nbsp;014&ndash;062</span><span>Actor B. Now: Indoors in a room. Actor B sits, salutes, then closes the eyes. Another person is partly visible.</span></li><li data-a="63" data-b="80"><span class="tc"><b>Shot 3</b>f&nbsp;063&ndash;080</span><span>Actor A. Now: Indoor room. Actor A sits, winks, then nods. Another person is partly visible.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case09" data-meta="2 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 09<span>2 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case09.jpg" data-caps="caps09" src="comparison/videos/case09.mp4" aria-label="Case 09: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case09_actor_A.jpg" width="450" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case09_actor_B.jpg" width="347" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case09_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case09_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps09"><li data-a="0" data-b="21"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;021</span><span>Actor A. Now: Indoors in a room with framed artwork on the wall. Actor A puts on a hat while standing.</span></li><li data-a="22" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;022&ndash;080</span><span>Actor B. Now: A person sits at a wooden desk in a room with a fireplace mantel. Actor B stands and gasps in surprise.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case10" data-meta="3 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 10<span>3 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case10.jpg" data-caps="caps10" src="comparison/videos/case10.mp4" aria-label="Case 10: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case10_actor_A.jpg" width="441" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case10_actor_B.jpg" width="265" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case10_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case10_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure><figure><img src="comparison/refs/case10_background_shot3.jpg" width="625" height="360" alt="Target background of shot 3" loading="lazy"><figcaption>Background, shot 3</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps10"><li data-a="0" data-b="36"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;036</span><span>Actor A. Now: A bedroom with a bed and furniture. Actor A sits and eats a sandwich.</span></li><li data-a="37" data-b="55"><span class="tc"><b>Shot 2</b>f&nbsp;037&ndash;055</span><span>Actor B. Now: Actor B sits, talks on a phone, then laughs.</span></li><li data-a="56" data-b="80"><span class="tc"><b>Shot 3</b>f&nbsp;056&ndash;080</span><span>Actor A. Now: Indoor room. Actor A sits while gasping in surprise.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case11" data-meta="2 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 11<span>2 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case11.jpg" data-caps="caps11" src="comparison/videos/case11.mp4" aria-label="Case 11: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case11_actor_A.jpg" width="403" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case11_actor_B.jpg" width="297" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case11_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case11_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps11"><li data-a="0" data-b="16"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;016</span><span>Actor B. Now: Indoor hallway. Actor B drinks from a bottle.</span></li><li data-a="17" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;017&ndash;080</span><span>Actor A. Now: Indoor against a brick wall. Actor A talks on a phone while sitting.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case12" data-meta="2 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 12<span>2 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case12.jpg" data-caps="caps12" src="comparison/videos/case12.mp4" aria-label="Case 12: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case12_actor_A.jpg" width="466" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case12_actor_B.jpg" width="403" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case12_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case12_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps12"><li data-a="0" data-b="27"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;027</span><span>Actor A. Now: Indoor setting. Actor A sits and whistles.</span></li><li data-a="28" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;028&ndash;080</span><span>Actor B. Now: Room with shelves. Actor B sits and puts on headphones.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case13" data-meta="3 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 13<span>3 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case13.jpg" data-caps="caps13" src="comparison/videos/case13.mp4" aria-label="Case 13: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case13_actor_A.jpg" width="480" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case13_actor_B.jpg" width="480" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case13_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case13_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure><figure><img src="comparison/refs/case13_background_shot3.jpg" width="625" height="360" alt="Target background of shot 3" loading="lazy"><figcaption>Background, shot 3</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps13"><li data-a="0" data-b="29"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;029</span><span>Actor B. Now: Office with shelves of files. Actor B strokes the chin while sitting.</span></li><li data-a="30" data-b="62"><span class="tc"><b>Shot 2</b>f&nbsp;030&ndash;062</span><span>Actor A. Now: Office with a window. Actor A stands while eating an apple.</span></li><li data-a="63" data-b="80"><span class="tc"><b>Shot 3</b>f&nbsp;063&ndash;080</span><span>Actor A. Now: Office. Actor A gasps in surprise while standing.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case14" data-meta="2 shots &middot; 1 target actor">
+      <h3 class="case-h">Case 14<span>2 shots &middot; 1 target actor</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case14.jpg" data-caps="caps14" src="comparison/videos/case14.mp4" aria-label="Case 14: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case14_actor_A.jpg" width="415" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case14_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case14_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps14"><li data-a="0" data-b="50"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;050</span><span>Actor A. Now: Inside a classroom. Actor A walks while drinking from a cup.</span></li><li data-a="51" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;051&ndash;080</span><span>Actor A. Now: Science classroom with model building and chalkboard. Actor A stands and looks through binoculars.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case15" data-meta="2 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 15<span>2 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case15.jpg" data-caps="caps15" src="comparison/videos/case15.mp4" aria-label="Case 15: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case15_actor_A.jpg" width="397" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case15_actor_B.jpg" width="466" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case15_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case15_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps15"><li data-a="0" data-b="41"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;041</span><span>Actor A. Now: Office. Actor A smells a flower, then closes the eyes.</span></li><li data-a="42" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;042&ndash;080</span><span>Actor B. Now: Office with window and flag. Actor B sits while rubbing the eyes with one hand.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case16" data-meta="2 shots &middot; 1 target actor">
+      <h3 class="case-h">Case 16<span>2 shots &middot; 1 target actor</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case16.jpg" data-caps="caps16" src="comparison/videos/case16.mp4" aria-label="Case 16: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case16_actor_A.jpg" width="376" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case16_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case16_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps16"><li data-a="0" data-b="31"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;031</span><span>Actor A. Now: Outdoor under clear sky. Actor A talks on a phone while standing.</span></li><li data-a="32" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;032&ndash;080</span><span>Actor A. Now: Metal truss bridge. Actor A tosses a ball and catches it while walking.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case17" data-meta="2 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 17<span>2 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case17.jpg" data-caps="caps17" src="comparison/videos/case17.mp4" aria-label="Case 17: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case17_actor_A.jpg" width="361" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case17_actor_B.jpg" width="144" height="306" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case17_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case17_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps17"><li data-a="0" data-b="50"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;050</span><span>Actor A. Actor B. Now: Indoor setting with wooden blinds. Actor A sits while reading a book. Actor B sits, bites a fingernail, then raises the eyebrows.</span></li><li data-a="51" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;051&ndash;080</span><span>Actor A. Actor B. Now: Restaurant booth. Actor A stands, waves one hand, then looks up. Actor B stands beside person A.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case18" data-meta="2 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 18<span>2 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case18.jpg" data-caps="caps18" src="comparison/videos/case18.mp4" aria-label="Case 18: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case18_actor_A.jpg" width="355" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case18_actor_B.jpg" width="347" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case18_background_shot1.jpg" width="624" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case18_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps18"><li data-a="0" data-b="29"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;029</span><span>Actor B. Now: Inside a rustic building with wooden beams. Actor B runs a hand through the hair.</span></li><li data-a="30" data-b="80"><span class="tc"><b>Shot 2</b>f&nbsp;030&ndash;080</span><span>Actor A. Now: Inside a wooden structure. Actor A stands and chews on a pen.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case19" data-meta="3 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 19<span>3 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case19.jpg" data-caps="caps19" src="comparison/videos/case19.mp4" aria-label="Case 19: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case19_actor_A.jpg" width="396" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case19_actor_B.jpg" width="228" height="348" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case19_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case19_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure><figure><img src="comparison/refs/case19_background_shot3.jpg" width="625" height="360" alt="Target background of shot 3" loading="lazy"><figcaption>Background, shot 3</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps19"><li data-a="0" data-b="11"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;011</span><span>Actor A. Now: Office. Actor A stands and yawns. Another person is partly visible.</span></li><li data-a="12" data-b="67"><span class="tc"><b>Shot 2</b>f&nbsp;012&ndash;067</span><span>Actor B. Now: Inside a transit station with multiple monitors. Actor B sits, puts on a hat, then sighs. Another person is partly visible.</span></li><li data-a="68" data-b="80"><span class="tc"><b>Shot 3</b>f&nbsp;068&ndash;080</span><span>Actor A. Now: Office desk. Actor A stands while covering the mouth with one hand. Another person is partly visible.</span></li></ol></div>
+      </div>
+    </article>
+    <article class="case" id="case20" data-meta="3 shots &middot; 2 target actors">
+      <h3 class="case-h">Case 20<span>3 shots &middot; 2 target actors</span></h3>
+      <div class="frame"><video class="auto" controls loop muted playsinline preload="none" width="2560" height="1100" poster="comparison/videos/case20.jpg" data-caps="caps20" src="comparison/videos/case20.mp4" aria-label="Case 20: source video, ReScene and the four baselines, playing in sync"></video></div>
+      <div class="case-io">
+        <div><p class="label">Target references</p><div class="thumbs"><figure><img src="comparison/refs/case20_actor_A.jpg" width="509" height="360" alt="Reference image of target actor A" loading="lazy"><figcaption>Actor A</figcaption></figure><figure><img src="comparison/refs/case20_actor_B.jpg" width="624" height="360" alt="Reference image of target actor B" loading="lazy"><figcaption>Actor B</figcaption></figure><figure><img src="comparison/refs/case20_background_shot1.jpg" width="625" height="360" alt="Target background of shot 1" loading="lazy"><figcaption>Background, shot 1</figcaption></figure><figure><img src="comparison/refs/case20_background_shot2.jpg" width="625" height="360" alt="Target background of shot 2" loading="lazy"><figcaption>Background, shot 2</figcaption></figure><figure><img src="comparison/refs/case20_background_shot3.jpg" width="625" height="360" alt="Target background of shot 3" loading="lazy"><figcaption>Background, shot 3</figcaption></figure></div></div>
+        <div><p class="label">Captions &middot; one per shot</p><ol class="caps" id="caps20"><li data-a="0" data-b="12"><span class="tc"><b>Shot 1</b>f&nbsp;000&ndash;012</span><span>Actor A. Now: In front of a bookshelf. Actor A sits, laughs, then looks up.</span></li><li data-a="13" data-b="52"><span class="tc"><b>Shot 2</b>f&nbsp;013&ndash;052</span><span>Actor B. Now: Indoor setting. Actor B looks through binoculars.</span></li><li data-a="53" data-b="80"><span class="tc"><b>Shot 3</b>f&nbsp;053&ndash;080</span><span>Actor A. Now: In front of a bookshelf. Actor A stands while writing in a notebook.</span></li></ol></div>
+      </div>
+    </article>
+    <p class="deck-cap"><span class="tag" id="cmp-n">Case 01</span><span id="cmp-meta">3 shots &middot; 2 target actors</span></p>
+    <div class="ctl">
+      <button type="button" class="ctl-b" id="cmp-prev" aria-label="Previous case"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="dots" id="cmp-dots" role="group" aria-label="Cases"><button type="button" data-case="01" aria-label="Show case 01" title="Case 01" aria-current="true"></button><button type="button" data-case="02" aria-label="Show case 02" title="Case 02"></button><button type="button" data-case="03" aria-label="Show case 03" title="Case 03"></button><button type="button" data-case="04" aria-label="Show case 04" title="Case 04"></button><button type="button" data-case="05" aria-label="Show case 05" title="Case 05"></button><button type="button" data-case="06" aria-label="Show case 06" title="Case 06"></button><button type="button" data-case="07" aria-label="Show case 07" title="Case 07"></button><button type="button" data-case="08" aria-label="Show case 08" title="Case 08"></button><button type="button" data-case="09" aria-label="Show case 09" title="Case 09"></button><button type="button" data-case="10" aria-label="Show case 10" title="Case 10"></button><button type="button" data-case="11" aria-label="Show case 11" title="Case 11"></button><button type="button" data-case="12" aria-label="Show case 12" title="Case 12"></button><button type="button" data-case="13" aria-label="Show case 13" title="Case 13"></button><button type="button" data-case="14" aria-label="Show case 14" title="Case 14"></button><button type="button" data-case="15" aria-label="Show case 15" title="Case 15"></button><button type="button" data-case="16" aria-label="Show case 16" title="Case 16"></button><button type="button" data-case="17" aria-label="Show case 17" title="Case 17"></button><button type="button" data-case="18" aria-label="Show case 18" title="Case 18"></button><button type="button" data-case="19" aria-label="Show case 19" title="Case 19"></button><button type="button" data-case="20" aria-label="Show case 20" title="Case 20"></button></div>
+      <span class="ctl-n" id="cmp-count" aria-live="polite">01 / 20</span>
+      <button type="button" class="ctl-b" id="cmp-next" aria-label="Next case"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="editing"><div class="wrap">
+  <div class="sh"><p class="sh-k">Qualitative results</p><h2>Selective editing</h2><p class="sh-lead">Each clip shows our result <b>before the edit on the left</b> and the result generated again <b>after one condition was changed on the right</b>. The two halves play in sync. Under each clip is the input that was edited: the guidance video for blocking and camera edits, and the palettes for palette edits.</p></div>
+  <div class="lane f-b">
+    <div class="lane-h"><span class="tag">Blocking</span><h3 id="lane-blocking">Blocking edits</h3><p>An actor’s movement or position is changed.</p></div>
+    <div class="card deck egroup" id="edit-blocking" role="group" aria-labelledby="lane-blocking">
+      <article class="ecard on" id="A01">
+        <h4 class="case-h">Blocking edit 01</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/A01.jpg" src="editing/videos/A01.mp4" aria-label="Edit A01: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the first shot, the man with glasses was changed to be absent at first, then walk in from the right side of the frame and stop.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/A01.jpg" src="editing/inputs/A01.mp4" aria-label="Edit A01: guidance video, original blocking on the left and edited blocking on the right"></video><span class="gtag a">Original blocking</span><span class="gtag b">Edited blocking</span></div>
+          <p class="guide-n">Changed in shot 1. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="A02">
+        <h4 class="case-h">Blocking edit 02</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/A02.jpg" src="editing/videos/A02.mp4" aria-label="Edit A02: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the second shot, the person on the stage was changed to walk across the stage from right to left.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/A02.jpg" src="editing/inputs/A02.mp4" aria-label="Edit A02: guidance video, original blocking on the left and edited blocking on the right"></video><span class="gtag a">Original blocking</span><span class="gtag b">Edited blocking</span></div>
+          <p class="guide-n">Changed in shot 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="A03">
+        <h4 class="case-h">Blocking edit 03</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/A03.jpg" src="editing/videos/A03.mp4" aria-label="Edit A03: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the third shot, the person was changed to stand and then turn around in place, ending with their back to the camera.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/A03.jpg" src="editing/inputs/A03.mp4" aria-label="Edit A03: guidance video, original blocking on the left and edited blocking on the right"></video><span class="gtag a">Original blocking</span><span class="gtag b">Edited blocking</span></div>
+          <p class="guide-n">Changed in shot 3. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="A04">
+        <h4 class="case-h">Blocking edit 04</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/A04.jpg" src="editing/videos/A04.mp4" aria-label="Edit A04: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the first shot, the person was moved to the left of the frame and placed farther from the camera.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/A04.jpg" src="editing/inputs/A04.mp4" aria-label="Edit A04: guidance video, original blocking on the left and edited blocking on the right"></video><span class="gtag a">Original blocking</span><span class="gtag b">Edited blocking</span></div>
+          <p class="guide-n">Changed in shot 1. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="A05">
+        <h4 class="case-h">Blocking edit 05</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/A05.jpg" src="editing/videos/A05.mp4" aria-label="Edit A05: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the second shot, the person was moved toward the center of the frame (to the right) and placed farther from the camera.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/A05.jpg" src="editing/inputs/A05.mp4" aria-label="Edit A05: guidance video, original blocking on the left and edited blocking on the right"></video><span class="gtag a">Original blocking</span><span class="gtag b">Edited blocking</span></div>
+          <p class="guide-n">Changed in shot 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="A06">
+        <h4 class="case-h">Blocking edit 06</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/A06.jpg" src="editing/videos/A06.mp4" aria-label="Edit A06: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the second shot, the person on the right (white shirt) was changed to turn their back to the camera and walk away.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/A06.jpg" src="editing/inputs/A06.mp4" aria-label="Edit A06: guidance video, original blocking on the left and edited blocking on the right"></video><span class="gtag a">Original blocking</span><span class="gtag b">Edited blocking</span></div>
+          <p class="guide-n">Changed in shot 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="A07">
+        <h4 class="case-h">Blocking edit 07</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/A07.jpg" src="editing/videos/A07.mp4" aria-label="Edit A07: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the second shot, the standing person (on the left) was moved farther to the left of the frame and placed farther from the camera.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/A07.jpg" src="editing/inputs/A07.mp4" aria-label="Edit A07: guidance video, original blocking on the left and edited blocking on the right"></video><span class="gtag a">Original blocking</span><span class="gtag b">Edited blocking</span></div>
+          <p class="guide-n">Changed in shot 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="A08">
+        <h4 class="case-h">Blocking edit 08</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/A08.jpg" src="editing/videos/A08.mp4" aria-label="Edit A08: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the first shot, the man was changed to stand for a moment and then walk out of the frame to the left at the end of the shot.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/A08.jpg" src="editing/inputs/A08.mp4" aria-label="Edit A08: guidance video, original blocking on the left and edited blocking on the right"></video><span class="gtag a">Original blocking</span><span class="gtag b">Edited blocking</span></div>
+          <p class="guide-n">Changed in shot 1. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="A09">
+        <h4 class="case-h">Blocking edit 09</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/A09.jpg" src="editing/videos/A09.mp4" aria-label="Edit A09: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the first shot, the man was changed to move toward the left of the frame and then come back to where he was.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/A09.jpg" src="editing/inputs/A09.mp4" aria-label="Edit A09: guidance video, original blocking on the left and edited blocking on the right"></video><span class="gtag a">Original blocking</span><span class="gtag b">Edited blocking</span></div>
+          <p class="guide-n">Changed in shot 1. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="A10">
+        <h4 class="case-h">Blocking edit 10</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/A10.jpg" src="editing/videos/A10.mp4" aria-label="Edit A10: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the second shot, the person was turned to face the opposite direction (back to the camera), moved to the right of the frame, and placed farther from the camera.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/A10.jpg" src="editing/inputs/A10.mp4" aria-label="Edit A10: guidance video, original blocking on the left and edited blocking on the right"></video><span class="gtag a">Original blocking</span><span class="gtag b">Edited blocking</span></div>
+          <p class="guide-n">Changed in shot 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <div class="ctl">
+        <button type="button" class="ctl-b" data-step="-1" aria-label="Previous blocking edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="dots" role="group" aria-label="Blocking edits"><button type="button" data-edit="A01" aria-label="Show blocking edit 1" title="Blocking edit 1" aria-current="true"></button><button type="button" data-edit="A02" aria-label="Show blocking edit 2" title="Blocking edit 2"></button><button type="button" data-edit="A03" aria-label="Show blocking edit 3" title="Blocking edit 3"></button><button type="button" data-edit="A04" aria-label="Show blocking edit 4" title="Blocking edit 4"></button><button type="button" data-edit="A05" aria-label="Show blocking edit 5" title="Blocking edit 5"></button><button type="button" data-edit="A06" aria-label="Show blocking edit 6" title="Blocking edit 6"></button><button type="button" data-edit="A07" aria-label="Show blocking edit 7" title="Blocking edit 7"></button><button type="button" data-edit="A08" aria-label="Show blocking edit 8" title="Blocking edit 8"></button><button type="button" data-edit="A09" aria-label="Show blocking edit 9" title="Blocking edit 9"></button><button type="button" data-edit="A10" aria-label="Show blocking edit 10" title="Blocking edit 10"></button></div>
+        <span class="ctl-n" aria-live="polite">01 / 10</span>
+        <button type="button" class="ctl-b" data-step="1" aria-label="Next blocking edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="lane f-c">
+    <div class="lane-h"><span class="tag">Camera</span><h3 id="lane-camera">Camera edits</h3><p>The camera movement of a shot is changed.</p></div>
+    <div class="card deck egroup" id="edit-camera" role="group" aria-labelledby="lane-camera">
+      <article class="ecard on" id="C01">
+        <h4 class="case-h">Camera edit 01</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/C01.jpg" src="editing/videos/C01.mp4" aria-label="Edit C01: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In both shots, the camera was changed to move closer to the person (dolly in). In the second shot, it also rises to face height as it approaches.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/C01.jpg" src="editing/inputs/C01.mp4" aria-label="Edit C01: guidance video, original camera on the left and edited camera on the right"></video><span class="gtag a">Original camera</span><span class="gtag b">Edited camera</span></div>
+          <p class="guide-n">Changed in shots 1 and 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="C02">
+        <h4 class="case-h">Camera edit 02</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/C02.jpg" src="editing/videos/C02.mp4" aria-label="Edit C02: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the first shot, the camera was changed to move down and look up at the person. In the second shot, it was changed to circle to the right around the person.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/C02.jpg" src="editing/inputs/C02.mp4" aria-label="Edit C02: guidance video, original camera on the left and edited camera on the right"></video><span class="gtag a">Original camera</span><span class="gtag b">Edited camera</span></div>
+          <p class="guide-n">Changed in shots 1 and 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="C03">
+        <h4 class="case-h">Camera edit 03</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/C03.jpg" src="editing/videos/C03.mp4" aria-label="Edit C03: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the second shot, the camera was changed to pull back away from the person (zoom out).</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/C03.jpg" src="editing/inputs/C03.mp4" aria-label="Edit C03: guidance video, original camera on the left and edited camera on the right"></video><span class="gtag a">Original camera</span><span class="gtag b">Edited camera</span></div>
+          <p class="guide-n">Changed in shot 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="C04">
+        <h4 class="case-h">Camera edit 04</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/C04.jpg" src="editing/videos/C04.mp4" aria-label="Edit C04: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the second shot, the camera was changed to tilt sideways gradually as the shot goes on (roll).</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/C04.jpg" src="editing/inputs/C04.mp4" aria-label="Edit C04: guidance video, original camera on the left and edited camera on the right"></video><span class="gtag a">Original camera</span><span class="gtag b">Edited camera</span></div>
+          <p class="guide-n">Changed in shot 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="C05">
+        <h4 class="case-h">Camera edit 05</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/C05.jpg" src="editing/videos/C05.mp4" aria-label="Edit C05: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the first shot, the camera was changed to circle to the left around the person. The second shot was not changed.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/C05.jpg" src="editing/inputs/C05.mp4" aria-label="Edit C05: guidance video, original camera on the left and edited camera on the right"></video><span class="gtag a">Original camera</span><span class="gtag b">Edited camera</span></div>
+          <p class="guide-n">Changed in shot 1. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="C06">
+        <h4 class="case-h">Camera edit 06</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/C06.jpg" src="editing/videos/C06.mp4" aria-label="Edit C06: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the first shot, the camera was changed to tilt slightly downward. In the second shot, it was changed to circle to the left around the person.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/C06.jpg" src="editing/inputs/C06.mp4" aria-label="Edit C06: guidance video, original camera on the left and edited camera on the right"></video><span class="gtag a">Original camera</span><span class="gtag b">Edited camera</span></div>
+          <p class="guide-n">Changed in shots 1 and 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="C07">
+        <h4 class="case-h">Camera edit 07</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/C07.jpg" src="editing/videos/C07.mp4" aria-label="Edit C07: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the third shot, the camera was changed to pull back away from the person (dolly out).</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/C07.jpg" src="editing/inputs/C07.mp4" aria-label="Edit C07: guidance video, original camera on the left and edited camera on the right"></video><span class="gtag a">Original camera</span><span class="gtag b">Edited camera</span></div>
+          <p class="guide-n">Changed in shot 3. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="C08">
+        <h4 class="case-h">Camera edit 08</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/C08.jpg" src="editing/videos/C08.mp4" aria-label="Edit C08: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the second shot, the camera was changed to move up and look down at the person. In the third shot, it was changed to move closer to the person (zoom in).</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/C08.jpg" src="editing/inputs/C08.mp4" aria-label="Edit C08: guidance video, original camera on the left and edited camera on the right"></video><span class="gtag a">Original camera</span><span class="gtag b">Edited camera</span></div>
+          <p class="guide-n">Changed in shots 2 and 3. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="C09">
+        <h4 class="case-h">Camera edit 09</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/C09.jpg" src="editing/videos/C09.mp4" aria-label="Edit C09: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the second shot, the camera was changed to slide sideways to the left (truck left). When the camera moves left, the people shift to the right in the frame.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/C09.jpg" src="editing/inputs/C09.mp4" aria-label="Edit C09: guidance video, original camera on the left and edited camera on the right"></video><span class="gtag a">Original camera</span><span class="gtag b">Edited camera</span></div>
+          <p class="guide-n">Changed in shot 2. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <article class="ecard" id="C10">
+        <h4 class="case-h">Camera edit 10</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="270" style="aspect-ratio:832/270" poster="editing/posters/C10.jpg" src="editing/videos/C10.mp4" aria-label="Edit C10: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>In the third shot, the camera was changed to look up at the person from a low position (low angle).</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; guidance video given to the model</p>
+          <div class="frame"><video class="follow" controls loop muted playsinline preload="none" width="832" height="240" style="aspect-ratio:832/240" poster="editing/inputs/C10.jpg" src="editing/inputs/C10.mp4" aria-label="Edit C10: guidance video, original camera on the left and edited camera on the right"></video><span class="gtag a">Original camera</span><span class="gtag b">Edited camera</span></div>
+          <p class="guide-n">Changed in shot 3. This clip plays together with the one above.</p>
+        </div>
+      </article>
+      <div class="ctl">
+        <button type="button" class="ctl-b" data-step="-1" aria-label="Previous camera edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="dots" role="group" aria-label="Camera edits"><button type="button" data-edit="C01" aria-label="Show camera edit 1" title="Camera edit 1" aria-current="true"></button><button type="button" data-edit="C02" aria-label="Show camera edit 2" title="Camera edit 2"></button><button type="button" data-edit="C03" aria-label="Show camera edit 3" title="Camera edit 3"></button><button type="button" data-edit="C04" aria-label="Show camera edit 4" title="Camera edit 4"></button><button type="button" data-edit="C05" aria-label="Show camera edit 5" title="Camera edit 5"></button><button type="button" data-edit="C06" aria-label="Show camera edit 6" title="Camera edit 6"></button><button type="button" data-edit="C07" aria-label="Show camera edit 7" title="Camera edit 7"></button><button type="button" data-edit="C08" aria-label="Show camera edit 8" title="Camera edit 8"></button><button type="button" data-edit="C09" aria-label="Show camera edit 9" title="Camera edit 9"></button><button type="button" data-edit="C10" aria-label="Show camera edit 10" title="Camera edit 10"></button></div>
+        <span class="ctl-n" aria-live="polite">01 / 10</span>
+        <button type="button" class="ctl-b" data-step="1" aria-label="Next camera edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="lane f-p">
+    <div class="lane-h"><span class="tag">Palette</span><h3 id="lane-palette">Palette edits</h3><p>The color palette of the video is changed.</p></div>
+    <div class="card deck egroup" id="edit-palette" role="group" aria-labelledby="lane-palette">
+      <article class="ecard on" id="P01">
+        <h4 class="case-h">Palette edit 01</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="360" style="aspect-ratio:832/360" poster="editing/posters/P01.jpg" src="editing/videos/P01.mp4" aria-label="Edit P01: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>The colors of the whole video were changed to those of the &#x27;Edited palette&#x27; shown below the video. It is a palette with a teal tint.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; palette given to the model for each shot</p>
+          <div class="pals"><div><p class="label">Original palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAArUlEQVR42u3TMQrCMBiG4ShOhU6iZslQOoVAF9HBA3Ts7T2D1/ACHfpDuz3v/EHg4c/p2nXpyO63R2hf6zO0/7Qc2pdxCu2H9g7tz0m7BhQoUKACChSogAIFKqBAgQIVUKBABRQoUAEFClRAgQIFKqBAgQooUKACChSogAIFClRAgQIVUKBAtd7l6Ada7kP71+8b2pdldqG+vIACBSqgQIECRQAUKFABBQpUW/oDmj8Fz7+c7lIAAAAASUVORK5CYII=" width="112" height="64" alt="Original palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAu0lEQVR42u3aMQrCQBRF0URGwSLGxkJLIZIIdta2du7E7Vu7hgcR1Dm3/in+YaYZ0u43XfPJdts+mh+7VTT/Wi+j+WOf7Xt+PKP5RaNZAwoUKFABBQpUQIECFVCgQIFqvkr6wbe9b6a1h1M0P1xuTqgrD1RAgQIVUKBAgQooUKACCvQ/Kr++QPq/pxPqygMVUKBABRQoUAEFClRAgQKttlLbwtP17oS68kAFFChQAQUKVECBAhVQoEDr7A239gZ2r2x8OQAAAABJRU5ErkJggg==" width="112" height="64" alt="Original palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div><div><p class="label">Edited palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAq0lEQVR42u3TMQrCMBiG4UTcCg6KBIqLIEjI5JCha0fv7yV6il7AwR/M9rzzBwkPSc6ncxrZ7XIN7R/PV2i/1BLaz/cWu3/tof0h6a8BBQoUqIACBSqgQIEKKFCgQAUUKFABBQpUQIECFVCgQIEKKFCgAgoUqIACBSqgQIECFVCgQAUUKFB97zj6gFam0L5vn9C+vFcv1JcXUKBABRQoUKAIgAIFKqBAgeqXdrhwBaB3FKvZAAAAAElFTkSuQmCC" width="112" height="64" alt="Edited palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAvUlEQVR42u3aMQrCQBRF0SijWCSKYKFViCAIVva2Ni7F/VsGXMODCOqcW/8Uc/jTDJm1213zyfabLpo/d4to/rVaRvPDuo3m+8czmp83mjSgQIECFVCgQAUUKFABBQoUqKarpB982/tm2ng4RfPD5WZDXXmgAgoUqIACBQpUQIECFVCg/1H59QOk/3uONtSVByqgQIEKKFCgAgoUqIACBVprpbYDH693G+rKAxVQoEAFFChQAQUKVECBAq2zN+jECDqZ3hz2AAAAAElFTkSuQmCC" width="112" height="64" alt="Edited palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div></div>
+        </div>
+      </article>
+      <article class="ecard" id="P02">
+        <h4 class="case-h">Palette edit 02</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="360" style="aspect-ratio:832/360" poster="editing/posters/P02.jpg" src="editing/videos/P02.mp4" aria-label="Edit P02: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>The colors of the whole video were changed to those of the &#x27;Edited palette&#x27; shown below the video. It is a palette with a reddish-purple tint.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; palette given to the model for each shot</p>
+          <div class="pals"><div><p class="label">Original palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAuklEQVR42u3bOwrCQBSG0VHGdIoRRquIVXpFdP8ryhbcQn5IQPR89SWPw50mkM2x25Wk1vqyZu10iObH6xDNP++vaH64ZdffFi0aUKBAgQooUKACChSogAIFClTLVde+Qfp9872/RPOTDXXkBRQoUAEFClRAgQIFKqBAgWpe9dseaOq7aP4xnm2oIy+gQIEKKFCgQBEABQpUQIEC1Zzqv71w+v+7DXXkgQooUKACChQoUAEFClRAgf5MH0M4BbSuD0GZAAAAAElFTkSuQmCC" width="112" height="64" alt="Original palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAsUlEQVR42u3bsQrCMBCA4SiZFB2CtRkcGhxK3//hXH2Ggx4U+v3zQcLHZWsv6/iUSPP0Cs331kLzS++h+fc0l8zG+Ibmr0W7BhQoUKACChSogAIFKqBAgQLVftXsA7b7IzT/S75Pe95sqCcPVECBAhVQoEAFFChQAQUK9JzV7O89baiAAgUqoECBCihQoEAFFChQAT1I9WgXyv7/3YYCBSqgQIEKKFCgAgoUqIACBXra/rU+BH3i05PBAAAAAElFTkSuQmCC" width="112" height="64" alt="Original palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div><div><p class="label">Edited palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAu0lEQVR42u3bOwrCQBSG0VFGGxGiTmNII5aCKO5/T1mCW8gPCYg5X33J43CnCWQzlK4knc6HsmStO0bz9/4azb8e72i+H7Lrb4tmDShQoEAFFChQAQUKVECBAgWq+apL3yD9vvnZt2h+tKGOvIACBSqgQIEKKFCgQAUUKFBNq/7aA41tF80/bxcb6sgLKFCgAgoUKFAEQIECFVCgQDWlurYXTv9/t6GOPFABBQpUQIECBSqgQIEKKNC/6QvCFwVqp6D5qAAAAABJRU5ErkJggg==" width="112" height="64" alt="Edited palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAsElEQVR42u3bMQqDQBBAUZUFAwY0ygabJdikzv0vZpszDOyC4Pv1gMNj7LT/7UcXKW+v0Px7js2XnGP7rLH5aKV8QvNDp6oBBQoUqIACBSqgQIEKKFCgQFWv1PoB33EKzZ+N91meDxfqlQcqoECBCihQoAIKFKiAAgV6z1Lr7z1dqIACBSqgQIEKKFCgQAUUKFABvUjpagu1/v/dhQIFKqBAgQooUKACChSogAIFetv+Al4EOOFIM9EAAAAASUVORK5CYII=" width="112" height="64" alt="Edited palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div></div>
+        </div>
+      </article>
+      <article class="ecard" id="P03">
+        <h4 class="case-h">Palette edit 03</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="360" style="aspect-ratio:832/360" poster="editing/posters/P03.jpg" src="editing/videos/P03.mp4" aria-label="Edit P03: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>The colors of the whole video were changed to those of the &#x27;Edited palette&#x27; shown below the video. It is a less saturated (more muted) palette.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; palette given to the model for each shot</p>
+          <div class="pals"><div><p class="label">Original palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAvklEQVR42u3bMQ6CQBBAURBjKITCgsaEkGhtTU+ClSUnIByck+gVnISt9v16Gl5mG7JbDve2SFl/q0Pzz+4Smm/6b2j+Pa6h+WmZQ/OnQocGFChQoAIKFKiAAgUqoECBAtVxnXP74Ee921BHHqiAAgUqoECBCihQoAIKFGiehf+HRu97pu5VXUPzw2ezoY48UAEFClRAgQIVUKBABRQo0DxLfj809ft3G+rICyhQoAIKFKiAAgUKVECBAtWf/QCR+wfulJDZwQAAAABJRU5ErkJggg==" width="112" height="64" alt="Original palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAwElEQVR42u3bQQqCQBiGYZUxCUtatXHvKugEXaR1V+iqbYNO0hk+UDB73vUvjg8zG9G679pqTQ3DLpo/9dn6p/M+mh9vj2i+qTRrQIECBSqgQIEKKFCgAgoUKFDNV1n6Bun7zaX7dJdo/nl82aGOPFABBQpUQIECBSqgQIEKKNBtVNa2oPR7z7T74R1ecbVDHXmgAgoUqIACBQpUQIECFVCg26j8+gOk/7/boY48UAEFClRAgQIVUKBABRQo0L/tC56eBkhsTymoAAAAAElFTkSuQmCC" width="112" height="64" alt="Original palette of shot 2"><figcaption>Shot 2</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAxUlEQVR42u3bMQrCQBRF0a+YiAERC0ED2mjjKtz/VlyBYKFb8EGmUM+tf0JymGmGZLZZ9dWy/XaI5i+n7P7nbh3N97tHNH89HqL5eWnSgAIFClRAgQIVUKBABRQoUKCarsW3v0B6vmmF2vJABRQoUAEFClRAgQIVUKBA/7bm56Hj0IVXPJs+z205RvP3elmhtjxQAQUKVECBAgUqoECBCijQ3yg+D03/f09L/3+v8n2oLS+gQIEKKFCgAgoUKFABBQpUH/UGi1MIoLJH98IAAAAASUVORK5CYII=" width="112" height="64" alt="Original palette of shot 3"><figcaption>Shot 3</figcaption></figure></div></div><div><p class="label">Edited palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAuklEQVR42u3bMQqDMBSAYS1OSqEgKGgp3qC7k6MiuHj/ezj2Cn1gpnz//BD9SJYQy8+7K1I2tM/Q/NS/QvPtGHv+Mh+h+e3cQ/OPQrcGFChQoAIKFKiAAgUqoECBAtV9Vbl98NBcVqgtD1RAgQIVUKBABRQoUAEFCjTPwueh0fueqZvq2Pt819MKteWBCihQoAIKFKiAAgUqoECB5lny+6Gp/3+3Qm15AQUKVECBAhVQoECBCihQoPqzH/RJBhtfIaBKAAAAAElFTkSuQmCC" width="112" height="64" alt="Edited palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAuUlEQVR42u3bsQmDUBSGUSOPIIoJKRJrK4ewcAL3XyN9mszwg4KJ56svqId3G9FL21yrI9Xfumj+3jXR/Dg8ovlpXqP5utKmAQUKFKiAAgUqoECBCihQoEC1XWXvC6TvN/fuXV7R/PL8OKFWHqiAAgUqoECBAhVQoEAFFOh/VI52Q+n3nmnL4IRaeaACChSogAIFKqBAgQooUKAnrfz6A6T/vzuhVh6ogAIFKqBAgQooUKACChToafsCxtMFHgdru5MAAAAASUVORK5CYII=" width="112" height="64" alt="Edited palette of shot 2"><figcaption>Shot 2</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAu0lEQVR42u3bOwqDQBSGURMSiMJgIlhEwRRJ7/4Xlt4t+INCHuerbzOHO83AHEpzqfasv7XR/PNxjeaHukTzTXeO5l/TGM0fK20aUKBAgQooUKACChSogAIFClTbdfr2A6TvmzbUlQcqoECBCihQoAIKFKiAAgX6t+3+HtqX+qMOPHf3aP5tQ115oAIKFKiAAgUKVECBAhVQoL9S/B6a/n9PS/+/21BXXkCBAhVQoEAFFChQoAIKFKhWtgBRbgPaKPy0HgAAAABJRU5ErkJggg==" width="112" height="64" alt="Edited palette of shot 3"><figcaption>Shot 3</figcaption></figure></div></div></div>
+        </div>
+      </article>
+      <article class="ecard" id="P04">
+        <h4 class="case-h">Palette edit 04</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="360" style="aspect-ratio:832/360" poster="editing/posters/P04.jpg" src="editing/videos/P04.mp4" aria-label="Edit P04: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>The colors of the whole video were changed to those of the &#x27;Edited palette&#x27; shown below the video. It is a bluish (cooler) palette.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; palette given to the model for each shot</p>
+          <div class="pals"><div><p class="label">Original palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAvklEQVR42u3aMQqDMBSAYS1OYuwg2HoAhQ6dC+39j5TFQXqGBwZs/f75KfEjWYJ1n1JVsmvXFX3/fOtD88+1Dc0vr0do/lJp14ACBQpUQIECFVCgQAUUKFCg2q/maAu6T1PsgS2HxvM82KGOPFABBQpUQIECFVCgQAUUKNBz1vz6B0T/98x2qCMPVECBAhVQoEAFFChQAQUK9Kwd7j40bdEby7boesb3xw515IEKKFCgAgoUKFABBQpUQIH+R1+bVQr7FzlXSgAAAABJRU5ErkJggg==" width="112" height="64" alt="Original palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAwElEQVR42u3aMQqDMBiGYW3tUCzdpJBAN8G59z+QS4deoPQMHyhI+rxzRPOQLD/29+vY7dn0qNH62/cTrT9NS7S+XN7R+qWW7Hs6bRpQoECBCihQoAIKFKiAAgUKVNs17P2Co803z+UV7mB1Ql15oAIKFKiAAgUKVECBAhVQoG0Uz0PT/z27cB56tOb6dEJdeaACChSogAIFClRAgQIVUKBtNPzbhud+DZ8wD3XlgQooUKACChQoUAEFClRAgTbSDzGhDM9LpWQ2AAAAAElFTkSuQmCC" width="112" height="64" alt="Original palette of shot 2"><figcaption>Shot 2</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAwElEQVR42u3bQQqCUBSGUUuhyCBt0EAauwGF9r8Y99EafvBC2PnGV3gefJPH89RfL01lj2GM5qfxHs1/2iGa79d3NH97ztH8udGuAQUKFKiAAgUqoECBCihQoEC1X136QHq+Wd32yl5h9oXa8kAFFChQAQUKVECBAhVQoED/te7XFpTe99yK17Mu7ofa8kAFFChQAQUKFKiAAgUqoEAPUvl5aPr/e3Xp/+++UFseqIACBSqgQIECFVCgQAUU6GH6AlmnBXi5mVdiAAAAAElFTkSuQmCC" width="112" height="64" alt="Original palette of shot 3"><figcaption>Shot 3</figcaption></figure></div></div><div><p class="label">Edited palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAwklEQVR42u3awQqCQBRA0Ve4MQKLCInc1SqCVm3q/39IaBfiNzxwwPLc9VPGw8xGZhVNFyVrtpui77+1u9T841un5q/Pe2p+HZo0oECBAhVQoEAFFChQAQUKFKimq5rbgtrTOffA8EmN95ejHerIAxVQoEAFFChQAQUKVECBAl1m1a9/QPa+Z2+HOvJABRQoUAEFClRAgQIVUKBAl9rs/ocekvc9I+qi69m/3naoIw9UQIECFVCgQIEKKFCgAgr0PxoBZxILAxjV4K4AAAAASUVORK5CYII=" width="112" height="64" alt="Edited palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAwUlEQVR42u3aMQrCQBRF0YnEzk4UdMTKQDoL97+fVBZW2ohreJBAGM+tfwhzyDSfdGV3Lku2P56y+e8rmn8fxmj+tn1G8+OlRvObolkDChQoUAEFClRAgQIVUKBAgWq++qVfsLb95qc+whNMvlBXHqiAAgUqoECBAhVQoEAFFGgbxfvQ9H/PEu5D19ZQr75QVx6ogAIFKqBAgQIVUKBABRRoG/X/duB7N4VP2Ie68kAFFChQAQUKFKiAAgUqoEAb6QdABQ/gSG/HfAAAAABJRU5ErkJggg==" width="112" height="64" alt="Edited palette of shot 2"><figcaption>Shot 2</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAwUlEQVR42u3bMQrCQBRF0VESFKJIxMZGu9irlftfSVbiGh7kg8Rz6x8YDjPNkNm04doqG06HaP4+HqP5Tz9G8/vnLZrfnadoftu0aECBAgUqoECBCihQoAIKFChQLVeXfpDeb1Y3X/pofrJDHXmgAgoUqIACBSqgQIEKKFCg/1r3awtK//eci9fzfj3sUEceqIACBSqgQIECFVCgQAUU6Doqvw9N379Xl75/t0MdeaACChSogAIFClRAgQIVUKCr6QvLSAV3gKlP8AAAAABJRU5ErkJggg==" width="112" height="64" alt="Edited palette of shot 3"><figcaption>Shot 3</figcaption></figure></div></div></div>
+        </div>
+      </article>
+      <article class="ecard" id="P05">
+        <h4 class="case-h">Palette edit 05</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="360" style="aspect-ratio:832/360" poster="editing/posters/P05.jpg" src="editing/videos/P05.mp4" aria-label="Edit P05: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>The colors of the whole video were changed to those of the &#x27;Edited palette&#x27; shown below the video. It is a palette taken from a scene of another film.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; palette given to the model for each shot</p>
+          <div class="pals"><div><p class="label">Original palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAwUlEQVR42u3bPQqDQBCA0U2wsbCThRgSA4KQPvc/Ss4gCBapcoYBF/x5Xz3NPmabhb30zy5FanJOJWvaW2j+k+bQ/Pc+hubr/h2avyatGlCgQIEKKFCgAgoUqIACBQpU61Xt/QDR900b6soDFVCgQAUUKFABBQpUQIECPW3F30MfvyU0P20M6NXWNtSVByqgQIEKKFCgQAUUKFABBXqMqtL/36du2NSBo//fbagrD1RAgQIVUKBAgQooUKACCvQw/QFmwQn3e8aGiQAAAABJRU5ErkJggg==" width="112" height="64" alt="Original palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAuElEQVR42u3bMQrCQBBA0VW3soq4xoWYVhC08f6XyQ08gldwIAMq79eTsHnMltm0NpTMrvdn6vv3fQ7Nn/sYmm/TFJrfFq0aUKBAgQooUKACChSogAIFClTrVaMPDMdD6oFuu1dofimzDXXlBRQoUAEFChQoAqBAgQooUKD6pPptB1pODxsqoECBAhVQoEAFFChQAQUKVEAzqr/+Adn/v/fLaENdeaACChSogAIFClRAgQIVUKD/0RumPAZa5uIQhAAAAABJRU5ErkJggg==" width="112" height="64" alt="Original palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div><div><p class="label">Edited palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAt0lEQVR42u3bUQqCQBSG0UmkIBIJiQLxrZ1Y+19PENEafnAgmvM9XwQPd17E2U3DviTdpjGbP3TR/OsUPv98LDW7z9dovivaNKBAgQIVUKBABRQoUAEFChSotqtv7YUvn7cNdeSBCihQoAIKFKiAAgUqoECBttnPfQ+t/b+nDQUKVECBAhVQoEAFFChQAQUKtNn69P57Wnr/vXbjMkfz6/NhQx15oAIKFKiAAgUKVECBAhVQoP/RF4osB0fgTmtgAAAAAElFTkSuQmCC" width="112" height="64" alt="Edited palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAsUlEQVR42u3asQqDMBRA0VhCQbtoFSkUSnf9/x9zUxC/4YEOwXPnh8Rjskiqb9+kKxvfsed/uvrS9fzyM7b+eQrNP5JODShQoEAFFChQAQUKVECBAgWq88qlv8De9KH5rX3ZoY48UAEFClRAgQIVUKBABRQo0HsW/h86ZN/ADgUKVECBAgUqoECBCihQoAIKtMiKvx/6X5fQ/JbcD3XkgQooUKACChSogAIFKqBAgd60AxzmBxWtBvm/AAAAAElFTkSuQmCC" width="112" height="64" alt="Edited palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div></div>
+        </div>
+      </article>
+      <article class="ecard" id="P06">
+        <h4 class="case-h">Palette edit 06</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="360" style="aspect-ratio:832/360" poster="editing/posters/P06.jpg" src="editing/videos/P06.mp4" aria-label="Edit P06: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>The colors of the whole video were changed to those of the &#x27;Edited palette&#x27; shown below the video. It is a greenish palette.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; palette given to the model for each shot</p>
+          <div class="pals"><div><p class="label">Original palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAtElEQVR42u3avQrCMBiG0fQHxRIJ6lBw69xF7/++ilAKXsMHDVQ5z/wSyiHZ2jzLKUW65Sa0z+2WanYuuer54+Ma2rdJuwYUKFCgAgoUqIACBSqgQIEC1X71R/ugkrvQ/hM8f7qsof3ihnryQAUUKFABBQoUqIACBSqgQP+l/mj/e9ZuGe6h/Xt+uaGePFABBQpUQIECBSqgQIEKKFCgAgoUKFABBQpUQIECFVCgQAUU6C/1BedNCC1tdwrTAAAAAElFTkSuQmCC" width="112" height="64" alt="Original palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAuUlEQVR42u3aMQrCQBRF0SQMg0EiahHSaOUSsgf3vxdbwR0EHmSaeG79Q+DwpxmmP9Xatex2HrL56xjNX+o3mh+nbH55rNH80GnXgAIFClRAgQIVUKBABRQoUKDar5J+kN5vti6937ShjjxQAQUKVECBAhVQoEAFFCjQv620/kHr955pr3qP5j821JEHKqBAgQooUKBABRQoUAEFepQKgu3ez9mGOvJABRQoUAEFChSogAIFKqBAj9EPIXQHhhw15RMAAAAASUVORK5CYII=" width="112" height="64" alt="Original palette of shot 2"><figcaption>Shot 2</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAuElEQVR42u3bMQqDMACGUS1WBFsEnRwLnXoL73+ZrtqlV/AHAyLvm0MIz2QJsR66pirZ+Mzm3+5tNv80ROPfj180/tuN0fhbpUMDChQoUAEFClRAgQIVUKBAgeq4mrMtaO6zb7zaoY68gAIFKqBAgQooUKBABRQoUO2r+H1o+t6zdOl7z+XzskMdeaACChSogAIFClRAgQIVUKDXKL4Pjf9/t0MFFChQAQUKVECBAgUqoECBCug5+gOiagkJ3kf7TgAAAABJRU5ErkJggg==" width="112" height="64" alt="Original palette of shot 3"><figcaption>Shot 3</figcaption></figure></div></div><div><p class="label">Edited palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAArUlEQVR42u3asQqDMBRA0VgDVquCZO/awcH//zDBsd/wwIDKufMjhEOyhDRzSaHKEJv/tKlqeaq7flm60Pwr6dSAAgUKVECBAhVQoEAFFChQoDqvfLUNjcH31iO4/vcdm9+dUFceqIACBSqgQIECFVCgQAUU6FPKV/vvWbu9j/33XH+bE+rKAxVQoEAFFChQoAIKFKiAAgUqoECBAhVQoEAFFChQAQUKVECB3qk/9DkE5nqHbIYAAAAASUVORK5CYII=" width="112" height="64" alt="Edited palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAsklEQVR42u3aMQqDQBRF0YkMo4URLNKYMm02kf3vxhW4g+ADp5Fz66/i4U8jPspcuvacsvl1Ce/fsvkWvu9r+0bzQ9GlAQUKFKiAAgUqoECBCihQoEB1XTW9IP2+2bs221BHXkCBAhVQoEAFFChQoAIKFKhOVXs/oPf/nmmfNkbzuw115IEKKFCgAgoUKFABBQpUQIHepYrgf7/3akMdeaACChSogAIFClRAgQIVUKD36ACinAMuh93PugAAAABJRU5ErkJggg==" width="112" height="64" alt="Edited palette of shot 2"><figcaption>Shot 2</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAtklEQVR42u3bMQqDMBiG4SiCoNTSoVBwFLxE738eN117hX5gQOR5538ID8kSkqZMpWqfIZs/umx+ej2i+WXco/mtf0fzbdGpAQUKFKiAAgUqoECBCihQoEB1Xt3VFpTen+52qCMvoECBCihQoAIKFChQAQUKVP9V/T40fe/5rLye9L3nd53tUEceqIACBSqgQIECFVCgQAUU6D2K70Pj/+92qIACBSqgQIEKKFCgQAUUKFABvUY/kFMIzgW74EoAAAAASUVORK5CYII=" width="112" height="64" alt="Edited palette of shot 3"><figcaption>Shot 3</figcaption></figure></div></div></div>
+        </div>
+      </article>
+      <article class="ecard" id="P07">
+        <h4 class="case-h">Palette edit 07</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="360" style="aspect-ratio:832/360" poster="editing/posters/P07.jpg" src="editing/videos/P07.mp4" aria-label="Edit P07: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>The colors of the whole video were changed to those of the &#x27;Edited palette&#x27; shown below the video. It is a bluish (cooler) palette.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; palette given to the model for each shot</p>
+          <div class="pals"><div><p class="label">Original palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAt0lEQVR42u3bPQqEMBCA0bjEan+qbGAthAXZMqfw/gfxFHuGAQOi76un0MekCWQopaZIS32E5mt5p55N9zE0n8scmm+/b2j+lrRrQIECBSqgQIEKKFCgAgoUKFDtVz7aB/W+34y2tGZDHXmgAgoUqIACBQpUQIECFVCg5yhf7YfXpw115IEKKFCgAgoUqIACBSqgQIFetHy09++92z6x9+8vG+rIAxVQoEAFFChQoAIKFKiAAj1LfycSBQbYUsvFAAAAAElFTkSuQmCC" width="112" height="64" alt="Original palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAvElEQVR42u3bPwrCMBiH4SiZdBQj/gEVhQ5OvYL3v0hv4RX8QTO0PO/8dchDsoRmc27XkvRp+2x+HKP5x/Neena4ZOtt7yGa3xbNGlCgQIEKKFCgAgoUqIACBQpU81XTD77DLZqfFg50erkPdeSBCihQoAIKFChQAQUKVECBrqS69AX0/t/TDnXkgQooUKACChQoUAEFClRAga6mmr5/n3bHaL73+3c7FKiAAgUqoECBCihQoEAFFChQ/dkPb/8G3pMnsg0AAAAASUVORK5CYII=" width="112" height="64" alt="Original palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div><div><p class="label">Edited palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAuElEQVR42u3bMQqDMBSA4SihS9FJAqXQwQxdKl7D+9/Be/QMDwyIfv/8Bv14WQLp+lJTpF8ZQvNlKqll7+cjNN9Nn9D88p1D833SoQEFChSogAIFKqBAgQooUKBAdVz5bB/U+n4zWl1WG+rIAxVQoEAFFChQoAIKFKiAAr1G+W4/vI021JEHKqBAgQooUKACChSogAIFetPy2d6/t25/xd6/VxvqyAMVUKBABRQoUKACChSogAK9Sn/pSgUrtfWxKQAAAABJRU5ErkJggg==" width="112" height="64" alt="Edited palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAv0lEQVR42u3bMQrCMBSA4SgZBF0KVhTEVkSa2fYE3v8cPYdX8EEztHz//Dr042VLdodrSZGmyyk0Xz5jaL579qlmze0emj+/h9D8PmnRgAIFClRAgQIVUKBABRQoUKBarhz94Ds8QvPzyoHaV7GhjjxQAQUKVECBAgUqoECBCijQbZTX/gO173vaUEceqIACBSqgQIECFVCgQAUU6GbK0ffv87ENzdd+/25DgQooUKACChSogAIFClRAgQLVn/0AxqIG5v849mQAAAAASUVORK5CYII=" width="112" height="64" alt="Edited palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div></div>
+        </div>
+      </article>
+      <article class="ecard" id="P08">
+        <h4 class="case-h">Palette edit 08</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="360" style="aspect-ratio:832/360" poster="editing/posters/P08.jpg" src="editing/videos/P08.mp4" aria-label="Edit P08: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>The colors of the whole video were changed to those of the &#x27;Edited palette&#x27; shown below the video. It is a bluish palette.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; palette given to the model for each shot</p>
+          <div class="pals"><div><p class="label">Original palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAwUlEQVR42u3bOw6CQBSGUXwF8FHgGK1sjZUr0Lj/DdHYuIY/gUTwfPUlgZOZ5iYs2s2+GrNj10Tz51JGfZ/SXaL5++0RzS8rDRpQoECBCihQoAIKFKiAAgUKVMO1nvoHXLeraL53Ql15oAIKFKiAAgUqoECBCihQoP9avA+t20P4xGfSQK/30wl15YEKKFCgAgoUKFABBQpUQIHOo3gfumt+a7/Z16doPv3/3Ql15YEKKFCgAgoUKFABBQpUQIHOpi/EBAdJuSibRgAAAABJRU5ErkJggg==" width="112" height="64" alt="Original palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAApUlEQVR42u3bwQpFUBSGUWRwi5TbJZ0Y8f4vZ3gLL2Cyi5LWN/5Hq3OGO/+1Yxap+vxD+6apQ/u+S6H9d1tD+71dQvs0zaF9kenSgAIFClRAgQIVUKBABRQoUKACChSogAIFKqBAgQooUKBABRQoUAEFClRAgQIVUKBAgQooUKACChSozivvvn+P9rT79zT0XqgvD1RAgQIVUKBAgQooUKACCvQdHZXeCt7bw/zpAAAAAElFTkSuQmCC" width="112" height="64" alt="Original palette of shot 2"><figcaption>Shot 2</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAsklEQVR42u3YPQ6CQBRGUfA3qIWCYGVHqNiCuv8NSesavsQpNOfWbyZwMtNM3WxPVcnayz6av137ot/TtUM0P41zNL+q9NWAAgUKVECBAhVQoEAFFChQoAIKFKiAAgUqoECBCihQoEAFFChQpW3SBc3xHK5Yiv7A/bCO5t/h/s/Xwwl15YEKKFCgAgoUKFABBQpUQIH+R/l76G6h5oQCBSqgQIECFVCgQAUUKFABBfqLfQBbjAW0JzZfWgAAAABJRU5ErkJggg==" width="112" height="64" alt="Original palette of shot 3"><figcaption>Shot 3</figcaption></figure></div></div><div><p class="label">Edited palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAv0lEQVR42u3bMQqDQBBA0TVEMGIVs4RYWopljhC8/1XsLTzDgELU9+sR9LHbDFiksk97lp9VaP6T37u+T9t2oflx+Ibmb0mbBhQoUKACChSogAIFKqBAgQLVdt2P/gF9XYbmZyfUlQcqoECBCihQoAIKFKiAAgV61cL70KJugk8shwb6TZMT6soDFVCgQAUUKFCgAgoUqIACPUfhfeir+q/95vzIofno/+9OqCsPVECBAhVQoECBCihQoAIK9DStvmMHocWODBMAAAAASUVORK5CYII=" width="112" height="64" alt="Edited palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAqUlEQVR42u3bMQqDQBRFUZUprKKIGBETrCRt9r8sS1GyAZsPEUTOrR9THGbKyVPzzSJ15Rba19Ujdv7zHdr3+xLar+0c2o/TJ7QvMv01oECBAhVQoEAFFChQAQUKFKiAAgUqoECBCihQoAIKFChQAQUKVECBAhVQoEAFFChQoAIKFKiAAgWq49LZ/9+jXe3/+2sY3FBPHqiAAgUqoECBAhVQoEAFFOg9+gF7tws5qhB7DAAAAABJRU5ErkJggg==" width="112" height="64" alt="Edited palette of shot 2"><figcaption>Shot 2</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAsklEQVR42u3YMQ6CMBiG4WIAB01MJJLoyMbqHZD7H4WN0TN8iR0wzzv/bdonZaEp3VRqNt7P0fxrfFY9zzBk+8/zO5o/Ff00oECBAhVQoEAFFChQAQUKFKiAAgUqoECBCihQoAIKFChQAQUKVGltuqC53sIVe9ULTJcumt/C/ZfP6oX65IEKKFCgAgoUKFABBQpUQIH+R/H/0Ee/U/NCgQIVUKBAgQooUKACChSogAI9Yl9PaQYCNrRFNwAAAABJRU5ErkJggg==" width="112" height="64" alt="Edited palette of shot 3"><figcaption>Shot 3</figcaption></figure></div></div></div>
+        </div>
+      </article>
+      <article class="ecard" id="P09">
+        <h4 class="case-h">Palette edit 09</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="360" style="aspect-ratio:832/360" poster="editing/posters/P09.jpg" src="editing/videos/P09.mp4" aria-label="Edit P09: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>The colors of the whole video were changed to those of the &#x27;Edited palette&#x27; shown below the video. It is a bluish (cooler) palette.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; palette given to the model for each shot</p>
+          <div class="pals"><div><p class="label">Original palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAp0lEQVR42u3aQQpAQBiGYaRGZrDkDErufyw3cIa/zGLyvOuv6GlmI/2Wc1eztJXQfipzaD8H99Hu9Qjth06fBhQoUKACChSogAIFKqBAgQLVd421H7D3KbR/Kr9PXooT6soDFVCgQAUUKFABBQpUQIEC/Wfh76HR/z1b77xOJ9SVByqgQIEKKFCgQAUUKFABBQpUQIECBSqgQIEKKFCgAgoUqIACbakX8tsDNZPF0PQAAAAASUVORK5CYII=" width="112" height="64" alt="Original palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAuElEQVR42u3aMQqDQBBAURUVOyMWYiE2VpYWaVLm/hcKBLyBOOCCJO/XAyuP2WYx7x9dlrKqbkPzU1OE5oeuT/r9z20NzReZLg0oUKBABRQoUAEFClRAgQIFqusqUx8Qfd/8tmPwhI8NdeUFFChQAQUKFCgCoECBCihQoDpT+D00+r/n3aqnxYa68kAFFChQAQUKVECBAhVQoED/sxLBcfPrbUNdeaACChSogAIFClRAgQIVUKC/0Q6SlwUMo/6X/QAAAABJRU5ErkJggg==" width="112" height="64" alt="Original palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div><div><p class="label">Edited palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAqklEQVR42u3asQmAMBBA0SiCqFF7LawVW/dfxzGc4cAU4vv1QcIjaUKqNK2pZM3UhebbPITmh9wX3f81L6H5OunVgAIFClRAgQIVUKBABRQoUKB6r6b0AlvdhubvwvvJ4+iEuvJABRQoUAEFClRAgQIVUKBA/1n4PTT63/Pr7efhhLryQAUUKFABBQoUqIACBSqgQIEKKFCgQAUUKFABBQpUQIECFVCgX+oBPvsDNdvn9mMAAAAASUVORK5CYII=" width="112" height="64" alt="Edited palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAu0lEQVR42u3aMQrCQBBA0R2JhVUISgpFrNKENCmsrHP/y6Sx8wbiQBZE368HEh6zzbIRx1upWezb1Px4iNR8352q/v99nlLzu6JNAwoUKFABBQpUQIECFVCgQIFqu5raH8jeb67tJTXfl6cNdeQFFChQAQUKFCgCoECBCihQoPqk9H1o9r3ntxXXwYY68kAFFChQAQUKVECBAhVQoED/swbB+86PxYY68kAFFChQAQUKFKiAAgUqoEB/oxfCMgUi4I2GxQAAAABJRU5ErkJggg==" width="112" height="64" alt="Edited palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div></div>
+        </div>
+      </article>
+      <article class="ecard" id="P10">
+        <h4 class="case-h">Palette edit 10</h4>
+        <div class="frame"><video class="auto main" controls loop muted playsinline preload="none" width="832" height="360" style="aspect-ratio:832/360" poster="editing/posters/P10.jpg" src="editing/videos/P10.mp4" aria-label="Edit P10: result before the edit on the left, after the edit on the right"></video></div>
+        <p class="edit"><span>The colors of the whole video were changed to those of the &#x27;Edited palette&#x27; shown below the video. It is a palette taken from a scene of another film.</span></p>
+        <div class="guide">
+          <p class="divider">Edited input &middot; palette given to the model for each shot</p>
+          <div class="pals"><div><p class="label">Original palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAsElEQVR42u3bMQqDQBBA0Y1oE6OBLMEmaYUgdt7/YjbewDCgIMv79RTymGmEvb1zTpHyqw/N37tHOrOmjX3/s1lD89/hE5qvkg4NKFCgQAUUKFABBQpUQIECBarjqhHs95tmG+rkgQooUKACChQoUAEFClRAgZaR/6F/WsbRhjp5oAIKFKiAAgUKVECBAhVQoGVUX+39+9lF37/bUCcPVECBAhVQoECBCihQoAIKtJg2vIIEQLAQBiUAAAAASUVORK5CYII=" width="112" height="64" alt="Original palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAvElEQVR42u3bQQqCUBSGUZNHNCkeQWkOI3g0adIS2v+e2kI/KFidb3xFObw7Ed2cj6duyWo9RPP7WqP5y66P5q/TGM0P7RnN951mDShQoEAFFChQAQUKVECBAgWq+SrpBen7zW/v9bg7oVYeqIACBSqgQIECFVCgQAUU6G9Ulr5B+r1n2nZq0fzQbk6olQcqoECBCihQoAIKFKiAAgX6n5W1PVD6/7sTauUFFChQAQUKVECBAgUqoECB6sPev1wDx74oOZYAAAAASUVORK5CYII=" width="112" height="64" alt="Original palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div><div><p class="label">Edited palette</p><div class="prow"><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAsUlEQVR42u3bMQqEMBBAURWLXVAsZXHtrGwED+IRrK28uAew9QwDBkTer0cIz6QJJP9WdZayrv2E5v+/Jul6ln4KzZ/jHJovMt0aUKBAgQooUKACChSogAIFClRAgQIVUKBABRQoUAEFChSogAIFqmhl8j9WD8EvjtB0e6Zd/7rtdqgjD1RAgQIVUKBAgQooUKACCvQdhe9Do+/f7VABBQpUQIECFVCgQIEKKFCgAvqQLrR1BquqwYGFAAAAAElFTkSuQmCC" width="112" height="64" alt="Edited palette of shot 1"><figcaption>Shot 1</figcaption></figure><figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABACAIAAABN+GSxAAAAt0lEQVR42u3bMQqDMBiGYVtDl1qXLq1FsDh7Ae9/pEIXB8/wQQNFnnf+g+Eh2eKpu1ybmr3aLZq/Dfdo/vHso/m5lGh+Gt7R/LnRTwMKFChQAQUKVECBAhVQoECBCihQoAIKFKiAAgUqoECBAhVQoECVVtIF6XvP2qXvPdt5yT7w/TihrjxQAQUKVECBAgUqoECBCijQY1T+bUPp/++1G5fVCXXlgQooUKACChQoUAEFClRAgR6jHVv4BwDCPxd8AAAAAElFTkSuQmCC" width="112" height="64" alt="Edited palette of shot 2"><figcaption>Shot 2</figcaption></figure></div></div></div>
+        </div>
+      </article>
+      <div class="ctl">
+        <button type="button" class="ctl-b" data-step="-1" aria-label="Previous palette edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="dots" role="group" aria-label="Palette edits"><button type="button" data-edit="P01" aria-label="Show palette edit 1" title="Palette edit 1" aria-current="true"></button><button type="button" data-edit="P02" aria-label="Show palette edit 2" title="Palette edit 2"></button><button type="button" data-edit="P03" aria-label="Show palette edit 3" title="Palette edit 3"></button><button type="button" data-edit="P04" aria-label="Show palette edit 4" title="Palette edit 4"></button><button type="button" data-edit="P05" aria-label="Show palette edit 5" title="Palette edit 5"></button><button type="button" data-edit="P06" aria-label="Show palette edit 6" title="Palette edit 6"></button><button type="button" data-edit="P07" aria-label="Show palette edit 7" title="Palette edit 7"></button><button type="button" data-edit="P08" aria-label="Show palette edit 8" title="Palette edit 8"></button><button type="button" data-edit="P09" aria-label="Show palette edit 9" title="Palette edit 9"></button><button type="button" data-edit="P10" aria-label="Show palette edit 10" title="Palette edit 10"></button></div>
+        <span class="ctl-n" aria-live="polite">01 / 10</span>
+        <button type="button" class="ctl-b" data-step="1" aria-label="Next palette edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="results"><div class="wrap">
+  <div class="sh"><p class="sh-k">Quantitative results</p><h2>Evaluation</h2></div>
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Results"><button type="button" class="tab" role="tab" id="tab-auto" aria-controls="res-auto" aria-selected="true"><i aria-hidden="true"></i>Automatic metrics</button><button type="button" class="tab" role="tab" id="tab-human" aria-controls="res-human" aria-selected="false" tabindex="-1"><i aria-hidden="true"></i>Human studies</button></div>
+    <div class="panel on" id="res-auto" role="tabpanel" aria-labelledby="tab-auto">
+      <h3 class="panel-h">Automatic metrics</h3>
+      <p class="tnote">Automatic metrics on the evaluation set of the paper: 200 sets with 460 shots from the Condensed Movies dataset. Each set takes its directing conditions from one scene and its actor and background references from a scene of another movie.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Table of automatic metrics"><table class="t1"><thead><tr class="grp"><th scope="col" rowspan="2" class="m">Method</th><th scope="colgroup" colspan="3" class="gl">Content preservation</th><th scope="colgroup" colspan="5" class="gl">Directing fidelity</th><th scope="colgroup" colspan="2" class="gl">Instruction following</th><th scope="colgroup" colspan="2" class="gl">Color EMD&nbsp;&darr;</th></tr><tr><th scope="col" class="gl">Actor binding&nbsp;&uarr;</th><th scope="col">Cross-shot identity&nbsp;&uarr;</th><th scope="col">Background similarity&nbsp;&uarr;</th><th scope="col" class="gl">IoU&nbsp;&uarr;</th><th scope="col">Orient.&nbsp;&uarr;</th><th scope="col">Rotation error&nbsp;&darr;</th><th scope="col">Translation error&nbsp;&darr;</th><th scope="col">Cuts accuracy&nbsp;&uarr;</th><th scope="col" class="gl">Action&nbsp;&uarr;</th><th scope="col">Location&nbsp;&uarr;</th><th scope="col" class="gl">+CF</th><th scope="col">+VCG</th></tr></thead><tbody><tr><th scope="row">VACE-Depth</th><td class="gl">21.4%</td><td>14.9%</td><td>0.466</td><td class="gl b">0.714</td><td class="u">87.5%</td><td>6.89&deg;</td><td>0.019</td><td class="u">93.5%</td><td class="gl">19.2%</td><td>74.6%</td><td class="gl b">9.83</td><td>11.96</td></tr><tr><th scope="row">VACE-Pose</th><td class="gl">26.5%</td><td>23.3%</td><td>0.502</td><td class="gl u">0.705</td><td class="b">87.6%</td><td>5.70&deg;</td><td>0.022</td><td>63.0%</td><td class="gl">27.9%</td><td>76.5%</td><td class="gl">10.30</td><td>12.63</td></tr><tr><th scope="row">VACE-Layout</th><td class="gl">31.9%</td><td class="u">35.1%</td><td>0.532</td><td class="gl">0.560</td><td>73.9%</td><td>6.26&deg;</td><td>0.025</td><td>31.0%</td><td class="gl u">43.4%</td><td>79.8%</td><td class="gl u">10.05</td><td>12.58</td></tr><tr><th scope="row">Wan-Move</th><td class="gl u">38.3%</td><td>28.2%</td><td class="u">0.628</td><td class="gl">0.497</td><td>69.6%</td><td class="u">3.86&deg;</td><td class="u">0.018</td><td>&ndash;</td><td class="gl">24.8%</td><td class="u">89.2%</td><td class="gl">10.70</td><td>13.26</td></tr><tr class="ours"><th scope="row">ReScene (ours)</th><td class="gl b">59.8%</td><td class="b">48.0%</td><td class="b">0.682</td><td class="gl">0.690</td><td>87.0%</td><td class="b">2.89&deg;</td><td class="b">0.017</td><td class="b">98.5%</td><td class="gl b">44.2%</td><td class="b">92.3%</td><td class="gl" colspan="2">10.33</td></tr></tbody></table></div>
+      <p class="tfoot">Bold marks the best and underline the second-best value of a column. Only the baseline color scores use ColorFM-L (CF) or VideoColorGrading (VCG) post-processing.</p>
+    </div>
+    <div class="panel" id="res-human" role="tabpanel" aria-labelledby="tab-human">
+      <h3 class="panel-h">Human studies</h3>
+      <div class="study2">
+        <div>
+          <h4 class="sub-h">Preference against each baseline</h4>
+          <p class="tnote">59 participants compared ReScene with one baseline at a time on the 20 cases of the comparison above. Each cell gives the share of the 295 judgments that preferred ReScene / the baseline, in percent; the remaining answers were &ldquo;about the same&rdquo; or &ldquo;cannot judge&rdquo;. The higher value is bold. All baselines use ColorFM.</p>
+          <div class="scroll" tabindex="0" role="region" aria-label="Table of the preference study"><table class="t2"><thead><tr><th scope="col" class="m">ReScene / baseline</th><th scope="col">Target content fidelity</th><th scope="col">Directing fidelity</th><th scope="col">Instruction following</th><th scope="col">Color agreement</th><th scope="col">Perceptual quality</th></tr></thead><tbody><tr><th scope="row">VACE-Depth</th><td><b>49.8</b><i>/</i>34.9</td><td>39.7<i>/</i><b>45.8</b></td><td><b>59.3</b><i>/</i>24.1</td><td><b>41.4</b><i>/</i>30.5</td><td><b>48.5</b><i>/</i>29.5</td></tr><tr><th scope="row">VACE-Pose</th><td><b>48.1</b><i>/</i>31.9</td><td><b>44.1</b><i>/</i>38.6</td><td><b>58.6</b><i>/</i>24.4</td><td><b>38.0</b><i>/</i>32.9</td><td><b>48.1</b><i>/</i>28.5</td></tr><tr><th scope="row">VACE-Layout</th><td><b>57.3</b><i>/</i>21.4</td><td><b>55.6</b><i>/</i>23.1</td><td><b>53.9</b><i>/</i>22.0</td><td><b>39.3</b><i>/</i>29.5</td><td><b>45.4</b><i>/</i>30.5</td></tr><tr><th scope="row">Wan-Move</th><td><b>60.7</b><i>/</i>23.7</td><td><b>59.7</b><i>/</i>25.1</td><td><b>67.5</b><i>/</i>17.6</td><td><b>55.3</b><i>/</i>21.4</td><td><b>72.9</b><i>/</i>10.2</td></tr></tbody></table></div>
+        </div>
+        <div>
+          <h4 class="sub-h">Editing study</h4>
+          <p class="tnote">20 participants rated the 30 edits of the editing section from 1 (not at all) to 5 (perfectly): how well the described change is reflected, and how well everything else is kept. Mean ratings.</p>
+          <div class="scroll"><table class="t3"><thead><tr><th scope="col" class="m">Edit type</th><th scope="col">Change reflected</th><th scope="col">Rest preserved</th></tr></thead><tbody><tr><th scope="row">Blocking</th><td>4.41</td><td>3.99</td></tr><tr><th scope="row">Camera</th><td>4.04</td><td>3.94</td></tr><tr><th scope="row">Palette</th><td>4.37</td><td>3.98</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="bibtex"><div class="wrap">
+  <div class="sh"><p class="sh-k">Citation</p><h2>BibTeX</h2><p class="sh-lead">Please cite the paper if ReScene is useful for your work.</p></div>
+  <div class="bib-wrap"><pre class="bib" id="bib">@misc{shin2026rescene,
+  title  = {ReScene: Editable Cinematic Transfer from a Reference Scene},
+  author = {Shin, Seunghyun and Lee, Sangeyl and Park, Seungho and Jeon, Wooseok and Jeon, Hae-Gon},
+  year   = {2026}
+}</pre><button type="button" class="bib-copy" id="bib-copy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy</span></button></div>
+</div></section>
+
+</main>
+
+<footer class="foot"><div class="wrap foot-in">
+  <div><span class="foot-mark"><span class="g">Re</span>Scene</span><span class="foot-sub">Editable Cinematic Transfer from a Reference Scene</span></div>
+  <a class="foot-top" href="#top">Back to top<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+</div></footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
