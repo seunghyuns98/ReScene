@@ -132,7 +132,7 @@ h2 { margin: 0; font: 800 clamp(32px, 4.6vw, 52px)/1.05 var(--display); letter-s
 .sh-lead { max-width: 88ch; margin: 18px 0 0; font-size: 17px; line-height: 1.65; color: var(--ink-2) }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--sh-card); padding: clamp(14px, 2.2vw, 28px) }
 
-.abstract { margin: 0 0 32px; columns: 2 440px; column-gap: 56px; font-size: 17px; line-height: 1.75; color: var(--ink-2) }
+.abstract { margin: 0 0 32px; font-size: 17px; line-height: 1.75; color: var(--ink-2) }
 .fig { margin: 0 }
 .fig img { display: block; width: 100%; height: auto; border-radius: 8px }
 .fig figcaption { max-width: 110ch; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.6; color: var(--muted) }
