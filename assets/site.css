@@ -129,13 +129,13 @@ h1 { margin: 0 }
 .sh-k { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font: 600 11.5px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--muted) }
 .sh-k::before { content: ""; flex: none; width: 26px; height: 2px; border-radius: 2px; background: var(--grad) }
 h2 { margin: 0; font: 800 clamp(32px, 4.6vw, 52px)/1.05 var(--display); letter-spacing: -.045em; color: var(--ink); text-wrap: balance }
-.sh-lead { max-width: 88ch; margin: 18px 0 0; font-size: 17px; line-height: 1.65; color: var(--ink-2) }
+.sh-lead { margin: 18px 0 0; font-size: 17px; line-height: 1.65; color: var(--ink-2) }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--sh-card); padding: clamp(14px, 2.2vw, 28px) }
 
 .abstract { margin: 0 0 32px; font-size: 17px; line-height: 1.75; color: var(--ink-2) }
 .fig { margin: 0 }
 .fig img { display: block; width: 100%; height: auto; border-radius: 8px }
-.fig figcaption { max-width: 110ch; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.6; color: var(--muted) }
+.fig figcaption { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.6; color: var(--muted) }
 .steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 18px 0 0; padding: 0 }
 .steps li { padding: 20px 20px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--sh-card); font-size: 14.5px; line-height: 1.6; color: var(--ink-2) }
 .steps .n { display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 14px; border-radius: 8px; background: var(--ink); color: #FFFFFF; font: 700 12px/1 var(--mono) }
@@ -225,7 +225,7 @@ h2 { margin: 0; font: 800 clamp(32px, 4.6vw, 52px)/1.05 var(--display); letter-s
 .panel-h { margin: 0 0 14px; font: 700 22px/1.2 var(--display); letter-spacing: -.03em; color: var(--ink) }
 .js .panel-h { display: none }
 .sub-h { margin: 0 0 10px; font: 700 17px/1.3 var(--display); letter-spacing: -.02em; color: var(--ink) }
-.tnote { max-width: 100ch; margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: var(--ink-2) }
+.tnote { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: var(--ink-2) }
 .tfoot { margin: 14px 0 0; font-size: 13px; color: var(--muted) }
 .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; color: var(--ink-2) }
