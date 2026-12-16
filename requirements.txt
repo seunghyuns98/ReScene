@@ -1,0 +1,7 @@
+# Install the requirements of Wan2.1 first (https://github.com/Wan-Video/Wan2.1, its requirements.txt).
+# ReScene itself only needs the packages below, most of which Wan2.1 already brings in.
+torch>=2.4.0
+numpy
+opencv-python
+imageio-ffmpeg
+safetensors

@@ -1,0 +1,130 @@
+{
+  "name": "dialogue_blocking_edit",
+  "base": "../dialogue/scene.json",
+  "actors": {
+    "A": {"ref": "../dialogue/refs/actor_A.png"},
+    "B": {"ref": "../dialogue/refs/actor_B.png"}
+  },
+  "shots": [
+    {
+      "frames": 33,
+      "location": "a small kitchen at night",
+      "actions": {
+        "A": "leans on the counter and listens",
+        "B": "turns away and walks toward the back of the room"
+      },
+      "background": "../dialogue/refs/background_0.png",
+      "depth_median": 4.0,
+      "camera": {
+        "fov_x_deg": 45,
+        "keys": [
+          {"t": 0, "pos": [0.0, -1.4, 0.0], "look_at": [0.0, -1.2, 3.0]},
+          {"t": 32, "pos": [0.0, -1.4, 0.6], "look_at": [0.0, -1.2, 3.0]}
+        ]
+      },
+      "people": {
+        "A": {
+          "height": 1.7,
+          "keys": [
+            {"t": 0, "pos": [-0.6, 0.0, 3.0], "yaw": 90}
+          ]
+        },
+        "B": {
+          "height": 1.75,
+          "keys": [
+            {"t": 0, "pos": [0.9, 0.0, 3.0], "yaw": -90},
+            {"t": 10, "pos": [0.9, 0.0, 3.0], "yaw": 60},
+            {"t": 32, "pos": [1.1, 0.0, 4.2], "yaw": 20}
+          ]
+        }
+      },
+      "palette": {
+        "rgb": [
+          [24, 20, 19],
+          [58, 42, 34],
+          [98, 68, 48],
+          [146, 104, 70],
+          [194, 156, 112],
+          [228, 206, 168],
+          [66, 80, 88],
+          [34, 46, 56]
+        ],
+        "w": [0.22, 0.2, 0.16, 0.12, 0.1, 0.06, 0.08, 0.06]
+      }
+    },
+    {
+      "frames": 24,
+      "location": "a small kitchen at night",
+      "actions": {
+        "A": "looks up and answers quietly"
+      },
+      "background": "../dialogue/refs/background_1.png",
+      "depth_median": 2.5,
+      "camera": {
+        "fov_x_deg": 45,
+        "keys": [
+          {"t": 0, "pos": [0.9, -1.5, 2.2], "look_at": [-0.6, -1.5, 3.0]}
+        ]
+      },
+      "people": {
+        "A": {
+          "height": 1.7,
+          "keys": [
+            {"t": 0, "pos": [-0.6, 0.0, 3.0], "yaw": 90},
+            {"t": 23, "pos": [-0.6, 0.0, 3.0], "yaw": 115}
+          ]
+        }
+      },
+      "palette": {
+        "rgb": [
+          [24, 20, 19],
+          [58, 42, 34],
+          [98, 68, 48],
+          [146, 104, 70],
+          [194, 156, 112],
+          [228, 206, 168],
+          [66, 80, 88],
+          [34, 46, 56]
+        ],
+        "w": [0.22, 0.2, 0.16, 0.12, 0.1, 0.06, 0.08, 0.06]
+      }
+    },
+    {
+      "frames": 24,
+      "location": "a small kitchen at night",
+      "actions": {
+        "B": "shakes the head and smiles"
+      },
+      "background": "../dialogue/refs/background_2.png",
+      "depth_median": 2.5,
+      "camera": {
+        "fov_x_deg": 45,
+        "keys": [
+          {"t": 0, "pos": [-0.9, -1.5, 2.2], "look_at": [0.6, -1.5, 3.0]},
+          {"t": 23, "pos": [-0.75, -1.5, 2.3], "look_at": [0.6, -1.5, 3.0]}
+        ]
+      },
+      "people": {
+        "B": {
+          "height": 1.75,
+          "keys": [
+            {"t": 0, "pos": [0.6, 0.0, 3.0], "yaw": -90}
+          ]
+        }
+      },
+      "palette": {
+        "rgb": [
+          [24, 20, 19],
+          [58, 42, 34],
+          [98, 68, 48],
+          [146, 104, 70],
+          [194, 156, 112],
+          [228, 206, 168],
+          [66, 80, 88],
+          [34, 46, 56]
+        ],
+        "w": [0.22, 0.2, 0.16, 0.12, 0.1, 0.06, 0.08, 0.06]
+      }
+    }
+  ]
+}

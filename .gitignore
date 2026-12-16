@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# generated videos
+outputs/
+
+# model weights
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# your own reference images of the example
+examples/dialogue/refs/*.png
+examples/dialogue/refs/*.jpg
+examples/dialogue/refs/*.jpeg
+
+# local clones and downloads
+third_party/
+checkpoints/
