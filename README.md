@@ -12,13 +12,15 @@
 
 <p align="center">
   <a href="https://seunghyuns98.github.io/ReScene/"><b>Project page and videos</b></a>
+  &nbsp;|&nbsp;
+  <a href="https://arxiv.org/abs/2612.23980"><b>arXiv</b></a>
 </p>
 
 ReScene transfers the directing of a reference scene to new actors and backgrounds. The directing is kept as three separate factors, actor blocking, camera movement and color palette, so each one can be edited while the others stay fixed. All shots of a scene are generated jointly.
 
 This repository holds the inference code. You describe a scene in one JSON file, and the code renders the guidance video the model is conditioned on and generates the shots.
 
-<p align="center"><img src="docs/guidance_dialogue.png" width="100%"></p>
+<p align="center"><img src="docs/guidance_dialogue.gif" width="728" alt="Blocking guidance video of the bundled example, three shots in order"></p>
 <p align="center"><sub>Blocking guidance of the bundled example, a two-shot that pushes in, followed by a single on each actor. Every actor is an oriented head and body volume, drawn against a world-fixed grid so that actor motion and camera motion read differently.</sub></p>
 
 ## Status
@@ -128,8 +130,8 @@ Camera paths and actor volumes can also be passed as per-frame arrays, which is 
 
 An edit is a second scene file that changes one factor and names the original scene as its `base`. The grid stays locked to the original, so a changed camera is seen against the unchanged grid and a moved volume is seen as a moved actor.
 
-<p align="center"><img src="docs/guidance_edits.png" width="100%"></p>
-<p align="center"><sub>Last frame of the first shot. Left to right, the original, a camera edit and a blocking edit.</sub></p>
+<p align="center"><img src="docs/guidance_edits.gif" width="100%" alt="Guidance of the first shot for the original, a camera edit and a blocking edit"></p>
+<p align="center"><sub>The first shot, played in sync. Left to right, the original, a camera edit and a blocking edit.</sub></p>
 
 ```bash
 python inference.py --scene examples/dialogue_camera_edit   --out outputs/camera_edit   --guidance_only
@@ -177,10 +179,11 @@ tools/                  self-test, palette extraction, weight export
 ## Citation
 
 ```bibtex
-@misc{shin2026rescene,
-  title  = {ReScene: Editable Cinematic Transfer from a Reference Scene},
-  author = {Shin, Seunghyun and Lee, Sangeyl and Park, Seungho and Jeon, Wooseok and Jeon, Hae-Gon},
-  year   = {2026}
+@article{shin2026rescene,
+  title   = {ReScene: Editable Cinematic Transfer from a Reference Scene},
+  author  = {Shin, Seunghyun and Lee, Sangeyl and Park, Seungho and Jeon, Wooseok and Jeon, Hae-Gon},
+  journal = {arXiv preprint arXiv:2612.23980},
+  year    = {2026}
 }
 ```
 
