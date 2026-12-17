@@ -20,8 +20,8 @@ ReScene transfers the directing of a reference scene to new actors and backgroun
 
 This repository holds the inference code. You describe a scene in one JSON file, and the code renders the guidance video the model is conditioned on and generates the shots.
 
-<p align="center"><img src="docs/guidance_dialogue.gif" width="728" alt="Blocking guidance video of the bundled example, three shots in order"></p>
-<p align="center"><sub>Blocking guidance of the bundled example, a two-shot that pushes in, followed by a single on each actor. Every actor is an oriented head and body volume, drawn against a world-fixed grid so that actor motion and camera motion read differently.</sub></p>
+<p align="center"><img src="docs/blocking_to_video.gif" width="100%" alt="Blocking guidance video on the left and the scene generated from it on the right, three shots played in sync"></p>
+<p align="center"><sub>The blocking guidance the model is conditioned on (left) and the scene it generates (right), played in sync over three shots. Every actor is an oriented head and body volume, drawn against a world-fixed grid so that actor motion and camera motion read differently. The clip is one of the results on the <a href="https://seunghyuns98.github.io/ReScene/">project page</a>.</sub></p>
 
 ## Status
 
@@ -130,8 +130,13 @@ Camera paths and actor volumes can also be passed as per-frame arrays, which is 
 
 An edit is a second scene file that changes one factor and names the original scene as its `base`. The grid stays locked to the original, so a changed camera is seen against the unchanged grid and a moved volume is seen as a moved actor.
 
-<p align="center"><img src="docs/guidance_edits.gif" width="100%" alt="Guidance of the first shot for the original, a camera edit and a blocking edit"></p>
-<p align="center"><sub>The first shot, played in sync. Left to right, the original, a camera edit and a blocking edit.</sub></p>
+<p align="center"><img src="docs/edit_camera.gif" width="698" alt="Camera edit. Guidance on top and generated scene below, original on the left and edited on the right"></p>
+<p align="center"><sub>Camera edit. In the third shot the camera now pulls back. The top row is the guidance before and after the edit, the bottom row the scene generated from each.</sub></p>
+
+<p align="center"><img src="docs/edit_blocking.gif" width="698" alt="Blocking edit. Guidance on top and generated scene below, original on the left and edited on the right"></p>
+<p align="center"><sub>Blocking edit. In the third shot the actor now turns around and ends with their back to the camera, which the guidance shows as a turning volume. Both edits are results from the <a href="https://seunghyuns98.github.io/ReScene/">project page</a>.</sub></p>
+
+The bundled example comes with a camera edit and a blocking edit of its own. Their guidance is rendered with
 
 ```bash
 python inference.py --scene examples/dialogue_camera_edit   --out outputs/camera_edit   --guidance_only
